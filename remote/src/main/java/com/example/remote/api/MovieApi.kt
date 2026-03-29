@@ -5,6 +5,6 @@ import retrofit2.http.GET
 
 interface MovieApi {
 
-    @GET("trending/all//day")
+    @GET("trending/all/day")
     suspend fun getTrendingMovies() : MovieResponse
 }

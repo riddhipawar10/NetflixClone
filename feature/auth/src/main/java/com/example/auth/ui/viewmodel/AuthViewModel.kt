@@ -4,14 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.auth.domain.model.request.LoginDomainRequest
 import com.example.auth.domain.model.request.SignUpDomainRequest
-import com.example.auth.domain.model.response.SuccessFullDomainResponse
 import com.example.auth.domain.repository.AuthRepository
 import com.example.auth.ui.state.AuthIntent
 import com.example.auth.ui.state.AuthState
 import com.example.common.utils.NetworkResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
@@ -50,7 +48,7 @@ class AuthViewModel @Inject constructor(private val authRepository: AuthReposito
                 response.collect { result ->
                     when (result) {
                         is NetworkResult.Success -> _state.value =
-                            AuthState.Success(
+                            AuthState.LoginSuccess(
                                 result.data?.message ?:
                                 "LoginSuccessful"
                             )
@@ -74,7 +72,7 @@ class AuthViewModel @Inject constructor(private val authRepository: AuthReposito
                 response.collect { result ->
                     when (result) {
                         is NetworkResult.Success -> _state.value =
-                            AuthState.Success(result.data?.success.toString())
+                            AuthState.SignUpSuccess(result.data?.success.toString())
 
                         is NetworkResult.Error -> _state.value =
                             AuthState.Error(result.message.toString())

@@ -218,13 +218,18 @@ fun AuthScreen(onSuccessfulLogin: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        HandleAuthState(state, context, onSuccessfulLogin)
+        HandleAuthState(state, context, onSuccessfulLogin, onSignUpSuccess = { isRegisterScreen.value = false })
     }
 }
 
 
 @Composable
-fun HandleAuthState(state: AuthState, context: Context, onSuccessfulLogin: () -> Unit){
+fun HandleAuthState(
+    state: AuthState,
+    context: Context,
+    onSuccessfulLogin: () -> Unit,
+    onSignUpSuccess: () -> Unit
+){
     val currentState = remember(state) { state }
     var showProgress by remember { mutableStateOf(false) }
     LaunchedEffect(currentState) {
@@ -240,11 +245,19 @@ fun HandleAuthState(state: AuthState, context: Context, onSuccessfulLogin: () ->
                 val error = (currentState as AuthState.Error).error
                 Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
             }
-            is AuthState.Success -> {
-                onSuccessfulLogin()
+            is AuthState.SignUpSuccess -> {
+                //onSuccessfulLogin()
                 showProgress = false
-                val message = (currentState as AuthState.Success).message
+                val message = (currentState as AuthState.SignUpSuccess).message
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                onSignUpSuccess()
+            }
+
+            is AuthState.LoginSuccess -> {
+                showProgress = false
+                Toast.makeText(context, currentState.message, Toast.LENGTH_SHORT).show()
+
+                onSuccessfulLogin()
             }
         }
     }
